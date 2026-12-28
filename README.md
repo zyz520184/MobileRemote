@@ -45,11 +45,14 @@
 
 ## 鸿蒙 HAP 安装说明
 
-HAP 不能双击直接安装，必须借助侧载工具，例如：
+HAP 不能双击直接安装，必须借助侧载工具安装，常用的有：
 
-- **轻启 · 安装器**（手机端直接装 HAP）
-- **HAP STORE** 或同类侧载工具
-- 电脑 `hdc install MobileRemote-Harmony-1.0.hap`
+- **轻启 · 安装器**：手机上直接把 HAP 装进系统
+- **小白调试助手**：手机端侧载工具，同样可以装 HAP
+- **HAP STORE / hokit** 等同类侧载工具
+- 电脑侧：`hdc install MobileRemote-Harmony-1.0.hap`
+
+注意：鸿蒙系统不能直接点开 HAP 安装，必须走上面这些工具之一。`
 
 本 HAP 已用**华为 AGC 发布证书 + 发布 Profile 签名**（`mobileremote-release`，有效期至 2029-12-28，Profile 类型为发布、不含 device-ids 白名单），属于正式发布签名而不是调试签名，任何鸿蒙设备都能安装，不绑定特定机器。
 
