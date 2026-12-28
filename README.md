@@ -10,7 +10,13 @@
 | 安卓手机 / 平板 | `MobileRemote-Android-1.0.apk` | 105 KB | 安卓客户端。打开自动扫描盒子 |
 | 鸿蒙手机 | `MobileRemote-Harmony-1.0.hap` | 208 KB | 鸿蒙客户端。需用侧载工具安装 |
 
-国内直连 GitHub 慢，下载地址可加代理前缀：`https://gh-proxy.com/` + 上面的 Raw 链接。
+**下载**：仓库根目录点了就能下，或用 Release 直链（版本固定、不会被覆盖）：
+
+- 鸿蒙：`https://github.com/zyz520184/MobileRemote/releases/download/v1.0.0/MobileRemote-Harmony-1.0.hap`
+- 安卓：`https://github.com/zyz520184/MobileRemote/releases/download/v1.0.0/MobileRemote-Android-1.0.apk`
+- 盒子端：`https://github.com/zyz520184/MobileRemote/releases/download/v1.0.0/MobileRemote-Box-1.3.apk`
+
+国内直连 GitHub 慢的话，在地址前加 `https://gh-proxy.com/` 即可。
 
 ## 它怎么工作
 
