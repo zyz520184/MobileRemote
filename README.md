@@ -10,11 +10,11 @@
 | 安卓手机 / 平板 | `手机遥控-安卓端-1.0.apk` | 105 KB | 安卓客户端。打开自动扫描盒子 |
 | 鸿蒙手机 | `手机遥控-鸿蒙端-1.0.hap` | 208 KB | 鸿蒙客户端。需用侧载工具安装 |
 
-**下载**：仓库根目录点了就能下，或用 Release 直链（版本固定、不会被覆盖）：
+**下载**：仓库根目录点了就能下，或用直链（前面加 gh-proxy 前缀，国内可直连）：
 
-- 鸿蒙：`https://github.com/zyz520184/MobileRemote/releases/download/v1.0.0/手机遥控-鸿蒙端-1.0.hap`
-- 安卓：`https://github.com/zyz520184/MobileRemote/releases/download/v1.0.0/手机遥控-安卓端-1.0.apk`
-- 盒子端：`https://github.com/zyz520184/MobileRemote/releases/download/v1.0.0/手机遥控-盒子端-1.3.apk`
+- 鸿蒙：`https://gh-proxy.com/https://raw.githubusercontent.com/zyz520184/MobileRemote/main/手机遥控-鸿蒙端-1.0.hap`
+- 安卓：`https://gh-proxy.com/https://raw.githubusercontent.com/zyz520184/MobileRemote/main/手机遥控-安卓端-1.0.apk`
+- 盒子端：`https://gh-proxy.com/https://raw.githubusercontent.com/zyz520184/MobileRemote/main/手机遥控-盒子端-1.3.apk`
 
 国内直连 GitHub 慢的话，在地址前加 `https://gh-proxy.com/` 即可。
 
