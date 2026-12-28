@@ -6,15 +6,15 @@
 
 | 装在哪 | 文件 | 大小 | 说明 |
 | --- | --- | --- | --- |
-| 电视 / 电视盒子 | `MobileRemote-Box-1.3.apk` | 277 KB | 盒子端。装完开机自启，在盒子内部跑 8080 服务 |
-| 安卓手机 / 平板 | `MobileRemote-Android-1.0.apk` | 105 KB | 安卓客户端。打开自动扫描盒子 |
-| 鸿蒙手机 | `MobileRemote-Harmony-1.0.hap` | 208 KB | 鸿蒙客户端。需用侧载工具安装 |
+| 电视 / 电视盒子 | `手机遥控-盒子端-1.3.apk` | 277 KB | 盒子端。装完开机自启，在盒子内部跑 8080 服务 |
+| 安卓手机 / 平板 | `手机遥控-安卓端-1.0.apk` | 105 KB | 安卓客户端。打开自动扫描盒子 |
+| 鸿蒙手机 | `手机遥控-鸿蒙端-1.0.hap` | 208 KB | 鸿蒙客户端。需用侧载工具安装 |
 
 **下载**：仓库根目录点了就能下，或用 Release 直链（版本固定、不会被覆盖）：
 
-- 鸿蒙：`https://github.com/zyz520184/MobileRemote/releases/download/v1.0.0/MobileRemote-Harmony-1.0.hap`
-- 安卓：`https://github.com/zyz520184/MobileRemote/releases/download/v1.0.0/MobileRemote-Android-1.0.apk`
-- 盒子端：`https://github.com/zyz520184/MobileRemote/releases/download/v1.0.0/MobileRemote-Box-1.3.apk`
+- 鸿蒙：`https://github.com/zyz520184/MobileRemote/releases/download/v1.0.0/手机遥控-鸿蒙端-1.0.hap`
+- 安卓：`https://github.com/zyz520184/MobileRemote/releases/download/v1.0.0/手机遥控-安卓端-1.0.apk`
+- 盒子端：`https://github.com/zyz520184/MobileRemote/releases/download/v1.0.0/手机遥控-盒子端-1.3.apk`
 
 国内直连 GitHub 慢的话，在地址前加 `https://gh-proxy.com/` 即可。
 
@@ -37,7 +37,7 @@
 
 ## 快速开始
 
-1. **装盒子端**：把 `MobileRemote-Box-1.3.apk` 传到盒子 `Download`（U 盘、手机传文件、adb push 都行），在电视上用文件管理器安装并打开一次，按提示允许悬浮窗；再到系统设置里开启本应用的**无障碍服务**。
+1. **装盒子端**：把 `手机遥控-盒子端-1.3.apk` 传到盒子 `Download`（U 盘、手机传文件、adb push 都行），在电视上用文件管理器安装并打开一次，按提示允许悬浮窗；再到系统设置里开启本应用的**无障碍服务**。
 2. **装手机端**：手机和盒子连同一个 WiFi，安卓装 APK，鸿蒙用侧载工具装 HAP。
 3. **连接**：打开客户端会自动扫描，点扫到的设备即连；扫不到就展开「手动输入」，填电视首页显示的地址（形如 `192.168.3.10:8080`）。
 
@@ -50,7 +50,7 @@ HAP 不能双击直接安装，必须借助侧载工具安装，常用的有：
 - **轻启 · 安装器**：手机上直接把 HAP 装进系统
 - **小白调试助手**：手机端侧载工具，同样可以装 HAP
 - **HAP STORE / hokit** 等同类侧载工具
-- 电脑侧：`hdc install MobileRemote-Harmony-1.0.hap`
+- 电脑侧：`hdc install 手机遥控-鸿蒙端-1.0.hap`
 
 注意：鸿蒙系统不能直接点开 HAP 安装，必须走上面这些工具之一。
 
