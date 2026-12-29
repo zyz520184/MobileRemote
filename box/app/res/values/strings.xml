@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">手机遥控</string>
+    <string name="a11y_desc">让手机网页可以把文字和按键送进电视，本应用不收集任何内容。</string>
+</resources>

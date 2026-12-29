@@ -1,0 +1,10 @@
+{
+  "modelVersion": "6.0.0",
+  "name": "hm-client",
+  "version": "1.0.0",
+  "description": "手机遥控 HarmonyOS 客户端",
+  "main": "",
+  "author": "",
+  "license": "",
+  "dependencies": {}
+}

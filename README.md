@@ -2,11 +2,11 @@
 
 > 把手机变成电视 / 电视盒子的遥控器。同一 WiFi 下自动发现盒子，手机上打字、传文件、装应用、抓界面地址，比遥控器按方向键快得多。
 
-本仓库放三个安装包 + 应用介绍 + 使用说明。
+这个仓库同时放三样东西：**安装包**、**应用介绍与用法**、**全部源码（MIT）**。
 
 | 装在哪 | 文件 | 大小 | 说明 |
 | --- | --- | --- | --- |
-| 电视 / 电视盒子 | `手机遥控-盒子端-1.3.apk` | 277 KB | 盒子端。装完开机自启，在盒子内部跑 8080 服务 |
+| 电视 / 电视盒子 | `手机遥控-盒子端-1.4.apk` | 285 KB | 盒子端。装完开机自启，在盒子内部跑 8080 服务，页面就在盒子里 |
 | 安卓手机 / 平板 | `手机遥控-安卓端-1.0.apk` | 105 KB | 安卓客户端。打开自动扫描盒子 |
 | 鸿蒙手机 | `手机遥控-鸿蒙端-1.0.hap` | 208 KB | 鸿蒙客户端。需用侧载工具安装 |
 
@@ -14,73 +14,168 @@
 
 - 鸿蒙：`https://gh-proxy.com/https://raw.githubusercontent.com/zyz520184/MobileRemote/main/手机遥控-鸿蒙端-1.0.hap`
 - 安卓：`https://gh-proxy.com/https://raw.githubusercontent.com/zyz520184/MobileRemote/main/手机遥控-安卓端-1.0.apk`
-- 盒子端：`https://gh-proxy.com/https://raw.githubusercontent.com/zyz520184/MobileRemote/main/手机遥控-盒子端-1.3.apk`
+- 盒子端：`https://gh-proxy.com/https://raw.githubusercontent.com/zyz520184/MobileRemote/main/手机遥控-盒子端-1.4.apk`
 
 国内直连 GitHub 慢的话，在地址前加 `https://gh-proxy.com/` 即可。
 
 ## 它怎么工作
 
-盒子端 APK 装在电视盒子上，启动后在盒子里开一个网页服务（默认 8080 端口），电视首页会显示地址和二维码。手机端只是个壳：连上盒子后加载的就是盒子内部的那张网页，所以功能升级改盒子端就行，手机端不用跟着重装。
+盒子端 APK 装在电视盒子上，启动后在**盒子内部**开一个网页服务（默认 8080 端口），电视首页显示地址和二维码。手机端只是个壳：连上盒子后加载的就是盒子里的那张网页，所以功能升级只改盒子端，手机端不用跟着重装。
 
-没有客户端也能用：电视上打开二维码页，手机浏览器扫一下就能进。
+没有客户端也能用：电视上打开二级页「手机连接」，手机浏览器扫二维码直接进。
+
+整条链路纯局域网，不经过任何云端服务器，也不上传任何数据。
 
 ## 功能
 
-- **触控板遥控**：整块触控区滑动移动焦点，轻点确定，长按菜单，四周是返回 / 主页 / 音量 / 菜单 / 电源等常用键。
-- **鼠标模式**：电视界面上的控件点不动时，用方向键在可点元素之间几何跳转，选中框白框落位后一次点击就能打开。
+- **触控板遥控**：中间一整块触控区滑动移动焦点，轻点确定，长按菜单；四周放常用键（返回 / 主页 / 音量 / 菜单 / 电源 / 鼠标切换）。触控板与常用键合成一个大方块，一行排开。
+- **鼠标模式**：电视界面上的控件点不动时，用方向键在可点元素之间几何跳转，白框落位后点一次就打开。
 - **打字**：手机键盘直接输入到电视输入框，搜片名、输地址不用再一个个按方向键。
-- **传文件**：手机选文件传到盒子 `Download` 目录，装不装、装哪个由你在电视上决定，客户端不会自动安装、不会强制替换。
-- **抓界面**：一键读取当前前台的应用包名 / Activity / 地址，找影视源、排查界面很方便。
-- **开应用 / 装卸**：自动读取盒子上已安装的应用列表，点一下就在电视上打开；也能就地卸载。
-- **后台常驻**：开机自启 + 独立守护进程 + 无障碍服务 + WakeLock/WifiLock，退到后台不断连。
-- **通用，不绑任何 App**：不依赖某个影视软件，任何盒子、任何电视桌面都能用。
+- **传文件**：手机选文件传到盒子 `Download` 目录（集成在遥控的「上翻」位）。装不装、装哪个由你在电视上决定，客户端不自动安装、不强制替换。
+- **抓界面**：一键读取当前前台的应用包名 / Activity / 地址（集成在「下翻」位），找影视源、排查界面很方便。
+- **开应用 / 装卸**：自动读盒子已安装的应用，点一下就在电视上打开；也能就地卸载（开应用与装卸并排对齐）。
+- **后台常驻**：开机自启 + 独立守护进程 + 无障碍服务 + WakeLock/WifiLock，退到后台、息屏都不断连。
+- **运行日志**：盒子端按天记日志，只保留最近 7 天，页面上一点就能复制发出去排障。
+- **通用，不绑任何 App**：不依赖某个影视软件，换任何盒子、任何电视桌面都能用。
 
 ## 快速开始
 
-1. **装盒子端**：把 `手机遥控-盒子端-1.3.apk` 传到盒子 `Download`（U 盘、手机传文件、adb push 都行），在电视上用文件管理器安装并打开一次，按提示允许悬浮窗；再到系统设置里开启本应用的**无障碍服务**。
-2. **装手机端**：手机和盒子连同一个 WiFi，安卓装 APK，鸿蒙用侧载工具装 HAP。
-3. **连接**：打开客户端会自动扫描，点扫到的设备即连；扫不到就展开「手动输入」，填电视首页显示的地址（形如 `192.168.3.10:8080`）。
+1. **装盒子端**：把 `手机遥控-盒子端-1.4.apk` 传到盒子 `Download`（U 盘、手机传文件、adb push 都行），在电视上用文件管理器安装并打开一次；再到系统设置里开启本应用的**无障碍服务**（遥控、打字、开应用都靠它）。
+2. **装手机端**：手机和盒子连同一个 WiFi。安卓装 APK；鸿蒙用侧载工具装 HAP。
+3. **连接**：打开客户端会自动扫描同网段的盒子，点扫到的设备即连。扫不到就展开「手动输入」，填电视首页显示的地址（形如 `192.168.1.100:8080`）。
 
-连接后电视首页右上角会显示当前连接的设备名，可在二级页「手机连接」里看二维码和地址。
+连接后电视首页会显示当前连接的手机；规格上最多 2 台，连第 3 台会自动顶掉最旧的那台。
 
 ## 鸿蒙 HAP 安装说明
 
-HAP 不能双击直接安装，必须借助侧载工具安装，常用的有：
+HAP 不能双击直接安装，**必须借助侧载工具**：
 
 - **轻启 · 安装器**：手机上直接把 HAP 装进系统
 - **小白调试助手**：手机端侧载工具，同样可以装 HAP
 - **HAP STORE / hokit** 等同类侧载工具
 - 电脑侧：`hdc install 手机遥控-鸿蒙端-1.0.hap`
 
-注意：鸿蒙系统不能直接点开 HAP 安装，必须走上面这些工具之一。
+发布版 HAP 用的是**华为 AGC 发布证书 + 发布 Profile**（不是调试签名、不带 device-ids 白名单），任何鸿蒙设备都能装。自己改代码重打包时，请用你自己的开发者证书签名，仓库里不含任何证书文件。
 
-本 HAP 已用**华为 AGC 发布证书 + 发布 Profile 签名**（`mobileremote-release`，有效期至 2029-12-28，Profile 类型为发布、不含 device-ids 白名单），属于正式发布签名而不是调试签名，任何鸿蒙设备都能安装，不绑定特定机器。
+## 源码结构
+
+```
+box/         盒子端（电视上跑的那个），普通 Java 工程，不用 gradle
+  app/AndroidManifest.xml       清单：包名、四个组件、权限
+  app/assets/page.html          手机连上后看到的那张网页（UI 全在这里）
+  app/assets/bg.jpg             背景图（可换成自己的）
+  app/assets/qr.png             盒子首页二维码中间的小图标
+  app/src/com/xiaomi/voicecontrol/
+      HttpService.java          8080 HTTP 服务：路由、页面、传文件、装卸、日志接口
+      KeyService.java           无障碍服务：按键、点元素、写文字、抓界面
+      Log.java                  运行日志：按天一个文件、留 7 天、总量上限 4 MB
+      GuardService.java         守护进程（:guard 进程，防被系统清掉）
+      MainActivity.java         电视上的主界面（地址、二维码、清空名额）
+      Adb.java                  盒子内部 adb 客户端（可选，见下）
+      SelfFix.java Net.java Inject.java KeepAlive.java BootReceiver.java
+  build.ps1                     一键打包（aapt2 + javac + d8 + zipalign + apksigner）
+
+android/     安卓手机端：只有一个 WebView 壳
+  app/src/com/mibox/remote/client/MainActivity.java   扫描 + 手动输入 + 加载盒子页面
+  app/assets/setup.html                               连接页（扫到的设备列表）
+  build.ps1
+
+harmony/     鸿蒙手机端：ArkTS + Web 组件，同一套逻辑
+  entry/src/main/ets/pages/Index.ets                  连接页（自动扫描 + 手动输入）
+  AppScope/app.json5                                  bundleName / 版本号
+```
+
+`box/app/assets/adbkey` **不在仓库里**：那是盒子自己的 ADB 私钥（PKCS#8），属于凭据。需要盒子端启用 ADB 相关能力时，自己用 `adb keygen box/app/assets/adbkey` 生成一个；不放也不影响遥控、打字、传文件这些主要功能（相关功能会自动关闭）。
+
+### 素材说明
+
+仓库里带齐了能跑起来的最小素材，都允许你换成自己的：
+
+| 文件 | 用途 |
+| --- | --- |
+| `assets/icon.png` | 应用图标源图（512×512）。`build.ps1` 会用它自动生成 5 个密度的 `ic_launcher.png` |
+| `box/app/assets/bg.jpg` | 电视大屏背景，换成自己喜欢的图即可；删掉就是纯黑背景 |
+| `box/app/assets/qr.png` | 二维码中间的小图标，可删 |
+| `box/app/assets/qrcode.min.js` | 生成二维码用的第三方库，来自 [davidshimjs/qrcodejs](https://github.com/davidshimjs/qrcodejs)（MIT），原样保留 |
+| `harmony/**/media/*.png` | 鸿蒙应用图标（`app_icon` / `icon` / `startIcon`），同一张图即可 |
+
+## 自行编译
+
+三端都不依赖 Android Studio / gradle / DevEco 的图形界面，命令行脚本即可。
+
+**盒子端 / 安卓端**（Windows PowerShell 7）：
+
+```powershell
+# 需要：Android SDK build-tools（aapt2 / zipalign / apksigner / lib\d8.jar）、一份 android.jar、JDK 8+
+$env:ANDROID_BT  = 'C:\android-sdk\build-tools\34.0.0'
+$env:ANDROID_JAR = 'C:\android-sdk\platforms\android-33\android.jar'
+$env:JAVA_BIN    = 'C:\Program Files\Java\jdk1.8.0_202\bin'
+
+cd box;     .\build.ps1     # 产出 box/build/MobileRemote-box.apk
+cd ..\android; .\build.ps1  # 产出 android/build/MobileRemote-android.apk
+```
+
+两个脚本都会在首次构建时自动生成一个自签名 `debug.keystore`（口令见脚本里的 `$ksPass`，默认 `changeit`），**换掉它、用你自己的签名再分发**。
+
+**鸿蒙端**（装了 DevEco Studio 的机器）：
+
+```powershell
+$env:DEVECO_SDK_HOME = '你的 DevEco Studio\sdk'
+$env:JAVA_HOME       = '你的 DevEco Studio\jbr'
+$env:PATH = "$env:JAVA_HOME\bin;$env:PATH"
+cd harmony
+& '…\DevEco Studio\tools\node\node.exe' '…\DevEco Studio\tools\hvigor\bin\hvigorw.js' `
+    --mode module -p product=default assembleHap --no-daemon
+# 未签名包在 entry\build\default\outputs\default\entry-default-unsigned.hap
+```
+
+`build-profile.json5` 里的 `signingConfigs` 故意留空：签名要用你自己的 AGC 证书 + Profile，通过 DevEco 的自动签名或 `hap-sign-tool.jar sign-app` 完成。
+
+## 改端口和包名
+
+- **端口**：盒子端 `HttpService.PORT`（默认 8080）；安卓壳 `MainActivity.PORT`；鸿蒙壳 `Index.ets` 里的 `const PORT`。三处一起改，客户端扫描也只探这个端口。
+- **包名**：盒子端默认 `com.xiaomi.voicecontrol`，这是**故意**的——小米盒子固件的后台存活白名单里只认这个包名，换成别的名字退到后台就容易被杀。你要改包名，记得同步改 `AndroidManifest.xml`、`app/src` 下的包路径，以及固件白名单（或在设置里给应用加电池优化白名单）。副作用：刷回带原厂「语音控制」的固件会出现同名冲突。
+- 客户端包名 `com.mibox.remote.client`（安卓与鸿蒙一致），可自由改。
+
+## 运行日志（排障用）
+
+盒子端会自己记日志，位置 `/data/data/<包名>/files/logs/box-yyyyMMdd.log`，**只保留最近 7 天**，总量超过 4 MB 时从最旧的开始删。
+
+三个入口：
+
+- 手机页面最下面的「运行日志」卡片：点「看日志」，再点「复制」，整段直接发给开发者
+- 电脑浏览器：`http://盒子IP:8080/logs`（可刷新、可清空）
+- 纯文本：`http://盒子IP:8080/logs.txt?n=800`
+
+记的内容是启动、端口绑定、无障碍连断、按键/打字/传文件/装卸载、异常堆栈这类关键节点，不记任何文件内容。手机端（安卓 / 鸿蒙壳）不写日志——它只是个 WebView，故障基本都发生在盒子和网络那一侧，盒子日志足够定位。
 
 ## 常见问题
 
 **电视首页什么都不显示？**
 确认盒子端 APK 已打开过一次，并且在系统设置里开启无障碍服务；部分固件需要把应用加入电池优化白名单。
 
-**连上一会儿就断？**
-盒子端需要常驻：确认没被杀掉（守护进程 + 无障碍服务都开着）。盒子重启后会自动拉起。
+**连上一会儿就断 / 自己退出？**
+看「运行日志」里有没有 `a11y 无障碍服务被销毁`、`svc 监听失败` 之类；确认守护进程还在（通知栏「手机遥控守护中」）。盒子重启后会自动拉起。
 
 **点「确定」没反应？**
-页面右上角切到「鼠标」模式，让白框落在目标上再点；或先点目标位置、再点一次确认。
+页面右上角切到「鼠标」模式，让白框落到目标上再点；或先点目标位置、再点一次确认。
 
 **能装别的 APK 吗？**
-可以。传文件只负责把安装包放到盒子 `Download`，电视上装什么、装不装完全由你决定；不自动安装，也不会自删自己的备份包。
+可以。传文件只负责把安装包放到盒子 `Download`，装什么、装不装由你在电视上决定；不自动安装，也不会删自己的备份包。
 
-**盒子端包名为什么是 `com.xiaomi.voicecontrol`？**
-小米盒子固件的后台存活白名单里只认这个包名（`ro.platform.keepbackground.app`），换成别的名字会导致退到后台就被杀。副作用：如果日后刷回带原厂「语音控制」的固件，会出现同名冲突。
+**手机端能远程投屏 / 看画面吗？**
+不能。这个项目只做遥控与文件投送，不抓画面、不传屏幕内容。
 
 ## 版本
 
 | 版本 | 日期 | 说明 |
 | --- | --- | --- |
+| 盒子端 1.4 | 2026-12-29 | 新增运行日志（按天落盘、保留 7 天、可一键复制）；日志接口 `/logs`、`/logs.txt`、`/logs.clear` |
 | 盒子端 1.3 | 2026-12-28 | 触控板 + 鼠标模式，单击确定走智能兜底，手势误触修复，开应用/装卸对齐，后台保活 |
 | 客户端 1.0（安卓 / 鸿蒙） | 2026-12-28 | 首个发布版：自动扫描 + 手动输入，鸿蒙为 AGC 发布证书签名 |
 
 ## 说明
 
-- 家用自用工具，与小米官方无关，不含任何官方代码或资源。
-- 盒子端与手机端只在局域网内通信，不上传任何数据到公网。
+- 家用自用工具，与小米、华为官方无关，不含任何官方代码或资源。
+- 源码以 MIT 协议开源，随便改随便用；**发布版安装包请用你自己的签名重打**。
+- 仓库不含任何私钥、证书、开发者账号信息。

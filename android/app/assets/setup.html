@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>连接电视盒子</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#0b0e13;color:#e8edf5;font:15px/1.5 -apple-system,"HarmonyOS Sans","PingFang SC","Noto Sans SC",sans-serif;padding:24px 18px 34px}
+h1{font-size:20px;margin:0 0 6px;letter-spacing:.5px}
+.sub{color:#8b97a8;font-size:13px;margin:0 0 18px;line-height:1.6}
+.main{background:#141922;border:1px solid #202838;border-radius:14px;padding:16px}
+.st{display:flex;align-items:center;gap:10px;font-size:14px;color:#c7d2e0}
+.dot{width:9px;height:9px;border-radius:50%;background:#3b82f6;animation:bl 1s infinite}
+@keyframes bl{0%,100%{opacity:1}50%{opacity:.25}}
+.hit{display:block;width:100%;text-align:left;background:#1a2230;border:1px solid #253145;border-radius:10px;padding:13px 14px;margin-top:8px;color:#e8edf5;font-size:14px}
+.hit b{color:#7cc4ff;font-weight:600}
+.hit small{color:#6f7c8d;margin-left:8px}
+.hit:active{opacity:.7}
+.hint{font-size:12px;color:#6f7c8d;margin-top:10px;line-height:1.7}
+.link{display:inline-block;margin-top:16px;font-size:13px;color:#7cc4ff;background:none;border:0;padding:4px 0}
+.mi{display:none;margin-top:12px}
+input{width:100%;background:#0b0e13;border:1px solid #263143;border-radius:10px;color:#e8edf5;font-size:15px;padding:12px;outline:none}
+input:focus{border-color:#3b82f6}
+button.go{margin-top:10px;width:100%;border:0;border-radius:10px;padding:13px 0;font-size:15px;font-weight:600;color:#fff;background:#2563eb}
+.err{margin-top:12px;font-size:13px;color:#ff8c8c;background:#2a1417;border:1px solid #4a2028;border-radius:10px;padding:10px 12px;display:none}
+.foot{margin-top:18px;font-size:12px;color:#55606f;line-height:1.8}
+</style>
+</head>
+<body>
+<h1>手机遥控</h1>
+<p class="sub">手机只是遥控器，服务本身跑在电视盒子上。<br>会自动在局域网里找盒子，找到就连上，之后每次打开直接进遥控界面。</p>
+
+<div class="main">
+  <div class="st"><span class="dot" id="dot"></span><span id="st">正在搜索局域网里的电视盒子…</span></div>
+  <div id="hits"></div>
+  <div class="err" id="err"></div>
+  <button class="link" id="tog">手动输入地址 ›</button>
+  <div class="mi" id="mi">
+    <input id="u" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="192.168.1.100:8080">
+    <button class="go" id="go">连接</button>
+  </div>
+</div>
+
+<div class="foot">盒子端要保持「手机遥控」在运行（它就是服务本身），<br>手机和盒子连同一个 WiFi 才能用。</div>
+
+<script>
+var stEl=document.getElementById('st'),dot=document.getElementById('dot'),hitsEl=document.getElementById('hits'),
+    errEl=document.getElementById('err'),mi=document.getElementById('mi'),input=document.getElementById('u'),
+    tog=document.getElementById('tog');
+
+function qs(n){var m=new RegExp('[?&]'+n+'=([^&]*)').exec(location.search);return m?decodeURIComponent(m[1].replace(/\+/g,' ')):''}
+function showErr(t){if(!t){errEl.style.display='none';return}errEl.textContent=t;errEl.style.display='block'}
+function searching(t){dot.style.display='inlin-block';stEl.textContent=t}
+
+function connect(ip){
+  var v=ip.indexOf(':')>=0?ip:ip+':8080';
+  stEl.textContent='正在连接 '+v+' …';
+  if(window.Shell&&Shell.save) Shell.save(v); else showErr('当前环境不支持，请手动输入');
+}
+
+tog.onclick=function(){
+  mi.style.display=(mi.style.display==='block')?'none':'block';
+  tog.textContent=(mi.style.display==='block')?'收起 ‹':'手动输入地址 ›';
+  if(mi.style.display==='block') input.focus();
+};
+
+document.getElementById('go').onclick=function(){
+  var v=input.value.trim();
+  if(!v){showErr('填个地址吧，比如 192.168.1.100:8080');return}
+  showErr('');connect(v);
+};
+
+window.onScanResult=function(list,tried,tcp){
+  dot.style.display='none';
+  hitsEl.innerHTML='';
+  if(!list||!list.length){
+    var d=(tried!==undefined)?('（探测 '+tried+' 个地址，开放 8080 的 '+tcp+' 个）'):'';
+    stEl.textContent='没搜到盒子 '+d;
+    showErr('确认盒子开着、手机和盒子在同一个 WiFi，或点下面手动输入地址。');
+    mi.style.display='block';tog.textContent='收起 ‹';
+    return;
+  }
+  if(list.length===1){
+    connect(list[0]);
+    return;
+  }
+  stEl.textContent='搜到 '+list.length+' 台，点一台连上';
+  var h='';
+  for(var i=0;i<list.length;i++) h+='<button class="hit" data-ip="'+list[i]+'">'+list[i]+'<small>:8080</small></button>';
+  hitsEl.innerHTML=h;
+  var bs=hitsEl.querySelectorAll('.hit');
+  for(var j=0;j<bs.length;j++){
+    bs[j].onclick=function(){connect(this.getAttribute('data-ip'))};
+  }
+};
+
+(function init(){
+  var e=qs('err');
+  if(window.Shell&&Shell.current){
+    var cur=Shell.current();
+    if(cur) input.value=cur.replace(/^http:\/\//,'').replace(/\/$/,'');
+  }
+  if(Shell&&Shell.scan){
+    if(e){showErr(e);stEl.textContent='重新搜索中…';}
+    Shell.scan();
+  }else{
+    stEl.textContent='手动填地址';
+    mi.style.display='block';
+  }
+})();
+</script>
+</body>
+</html>

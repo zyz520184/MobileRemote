@@ -1,0 +1,28 @@
+# 构建产物
+build/
+box/build/
+android/build/
+harmony/**/build/
+harmony/.hvigor/
+harmony/oh_modules/
+harmony/**/oh_modules/
+node_modules/
+
+# 签名材料一律不进仓库
+*.keystore
+*.jks
+*.p12
+*.cer
+*.p7b
+*.pem
+*.key
+debug.keystore
+
+# 盒子端 ADB 私钥（自己用 `adb keygen` 生成，放 box/app/assets/adbkey）
+box/app/assets/adbkey
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
