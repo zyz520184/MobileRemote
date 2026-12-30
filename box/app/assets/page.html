@@ -29,17 +29,20 @@ button.pri{background:#1f8a63;border-color:#27a578;color:#fff;font-weight:600}
 button.pri:active{background:#18714f}
 button.g2{background:#1c2b36;border-color:#284354;color:#8fd6ff}
 button.sm{min-height:38px;font-size:14px;flex:0 0 auto;padding:0 14px}
-.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;align-items:stretch}
-.duo .card{display:flex;flex-direction:column}
-.duo .apps{display:flex;flex-direction:column;gap:6px;flex:1 1 auto;max-height:none;overflow:visible}
-.duo .app{flex:1 1 0;white-space:normal;line-height:1.25;font-size:13px;padding:6px 8px;min-height:38px;display:flex;align-items:center}
-.duo .card{margin-bottom:0}
-.duo .card h3{min-height:20px;align-items:center}
-.duo .row{flex:0 0 auto}
-.duo .plist{flex:1 1 auto;display:flex;flex-direction:column;gap:6px;min-height:0}
+/* 开应用 / 装卸应用：两块固定高度、内部滚动，内容多也不会把下面的模块顶乱 */
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;align-items:stretch;height:var(--duoH,318px)}
+.duo .card{display:flex;flex-direction:column;min-height:0;overflow:hidden;margin-bottom:0}
+.duo .card h3{flex:0 0 auto;min-height:20px;align-items:center}
+.duo .apps,.duo .plist{display:flex;flex-direction:column;gap:6px;flex:1 1 auto;min-height:0;height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+.duo .apps::-webkit-scrollbar,.duo .plist::-webkit-scrollbar{width:4px}
+.duo .apps::-webkit-scrollbar-thumb,.duo .plist::-webkit-scrollbar-thumb{background:#2a3b46;border-radius:2px}
 .duo .plist:empty{display:none}
-.duo .plist .pitem{flex:0 0 auto;min-height:34px}
-.duo .hint{margin-top:auto;padding-top:8px}
+.duo .app{flex:0 0 auto;display:block;white-space:normal;overflow-wrap:anywhere;word-break:break-word;line-height:1.3;font-size:13px;padding:7px 8px;min-height:34px;max-height:5.4em;overflow:hidden}
+.duo .plist .pitem{flex:0 0 auto;min-height:34px;max-width:100%;overflow:hidden}
+.duo .row{flex:0 0 auto}
+.duo .hint{flex:0 0 auto;margin-top:auto;padding-top:8px}
+@media (max-width:360px){.duo{--duoH:294px}}
+@media (min-width:430px){.duo{--duoH:352px}}
 .tiles{display:grid;gap:8px}
 .tile{min-height:52px;border-radius:12px;border:1px solid #24343f;background:#1b262e;color:#dfe8ee;font-size:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.15;cursor:pointer;padding:4px 2px;flex:none}
 .tile:active{transform:scale(.97);background:#243139}
@@ -92,7 +95,7 @@ button.sm{min-height:38px;font-size:14px;flex:0 0 auto;padding:0 14px}
 .duo .card h3{font-size:13px;margin-bottom:8px}
 .duo button{padding:0 6px}
 .duo .hint{font-size:11.5px;margin-top:6px;line-height:1.5}
-.duo .app{white-space:normal;line-height:1.3;font-size:13px;padding:9px 8px}
+.duo .app{white-space:normal;line-height:1.3;font-size:13px;padding:7px 8px;max-height:5.4em;overflow:hidden;overflow-wrap:anywhere;word-break:break-word}
 .duo .pitem{flex-wrap:wrap}
 .duo .pitem button{width:auto;margin-top:0;min-height:30px;padding:0 12px}
 .duo .url{font-size:11px;margin-top:6px}
@@ -129,6 +132,12 @@ button.sm{min-height:38px;font-size:14px;flex:0 0 auto;padding:0 14px}
       <button class="sm" data-tap="清空">清空</button>
     </div>
     <div class="hint" style="margin-top:5px;font-size:11px">写不进去的应用，点遥控里「⌕地址」</div>
+    <div class="tline" style="margin-top:6px">
+      <button class="sm" id="btnImeOn" style="flex:1 1 0">启用输入法</button>
+      <button class="sm" id="btnImeSend" style="flex:1 1 0">输入法发送</button>
+      <button class="sm" id="btnImeDel" style="flex:1 1 0">删一字</button>
+    </div>
+    <div class="hint" style="margin-top:4px;font-size:11px"><span id="imeTag">输入法未启用</span>：有些应用写不进字，电视上切到「手机遥控输入法」后，这里打什么就直接进输入框。</div>
   </div>
 
   <div class="card">
@@ -275,6 +284,11 @@ button.sm{min-height:38px;font-size:14px;flex:0 0 auto;padding:0 14px}
       var on=/a11y=true/.test(t);
       $('dot').classList.toggle('on',on);
       if(!on) toast('无障碍没挂上：点字和搜索会失效');
+      var im=(t.match(/^ime=(.*)$/m)||[])[1]||'';
+      var tag=$('imeTag');
+      if(im.indexOf('on')===0) tag.textContent='输入法已启用';
+      else if(im.indexOf('alive')===0) tag.textContent='输入法正在显示';
+      else tag.textContent='输入法未启用';
     }).catch(function(){ $('dot').classList.remove('on'); });
   }
 
@@ -284,6 +298,24 @@ button.sm{min-height:38px;font-size:14px;flex:0 0 auto;padding:0 14px}
     get('/t?text='+encodeURIComponent(v)+U()).then(function(){ if(cb) setTimeout(cb,650); });
   }
   $('btnWrite').onclick=function(){ write(function(){ toast('已写入'); }); };
+
+  // ---- 输入法：手机打字直接进电视输入框 ----
+  function imeSend(){
+    var v=$('txt').value; if(!v){ toast('先写点字'); return; }
+    get('/ime?t='+encodeURIComponent(v)+U()).then(function(r){
+      if(r.indexOf('ok')===0){ $('txt').value=''; toast('已用输入法送进电视'); }
+      else if(r.indexOf('noime')===0) toast('电视上没切到「手机遥控输入法」，先点启用输入法');
+      else toast('没送进去：'+r.slice(0,40));
+    });
+  }
+  $('btnImeSend').onclick=imeSend;
+  $('btnImeDel').onclick=function(){ get('/ime?del=1'+U()).then(function(r){ if(r.indexOf('ok')!==0) toast('删除失败，先把电视输入框点出来'); }); };
+  $('btnImeOn').onclick=function(){
+    get('/ime?on=1'+U()).then(function(r){
+      if(r.indexOf('ok')===0){ toast('输入法已设为默认，电视上弹键盘时会用它'); status(); }
+      else toast('没启用成功：'+r.slice(0,60));
+    });
+  };
   $('btnWriteSearch').onclick=function(){
     write(function(){
       tapText('搜索',function(ok){
@@ -515,7 +547,7 @@ button.sm{min-height:38px;font-size:14px;flex:0 0 auto;padding:0 14px}
         bt.onclick=function(){
           bt.disabled=true; bt.textContent='装…';
           get('/install?f='+encodeURIComponent(n)+U()).then(function(r){
-            toast(r==='ok'?'已打开安装器，它自己点确认':'安装失败：'+r.slice(0,80));
+            if(r.indexOf('ok')===0){toast('安装成功');setTimeout(loadPkgs,1500);setTimeout(loadApks,1500);}else{toast('安装失败：'+r.replace(/^err:/,'').slice(0,90));}
             setTimeout(function(){ bt.disabled=false; bt.textContent='安装'; },5000);
           }).catch(function(){ bt.disabled=false; bt.textContent='安装'; });
         };
@@ -541,7 +573,7 @@ button.sm{min-height:38px;font-size:14px;flex:0 0 auto;padding:0 14px}
           if(!confirm('卸载 '+n+' ？它的数据会一起删掉。')) return;
           bt.disabled=true; bt.textContent='卸…';
           get('/uninstall?p='+encodeURIComponent(p)+U()).then(function(r){
-            toast(r==='ok'?'已弹卸载框，自动点确定':'操作失败：'+r.slice(0,80));
+            if(r.indexOf('ok')===0){toast('已卸载');}else{toast('卸载失败：'+r.replace(/^err:/,'').slice(0,90));}
             setTimeout(loadPkgs,5000);
           }).catch(function(){ bt.disabled=false; bt.textContent='卸载'; });
         };
@@ -557,8 +589,8 @@ button.sm{min-height:38px;font-size:14px;flex:0 0 auto;padding:0 14px}
       box.classList.toggle('collapsed', !pkgOpen);
     }).catch(function(){ $('pkgList').innerHTML='<div class="empty">读不到</div>'; });
   }
-  $('btnApks').onclick=function(){ loadApks(); };
-  $('btnPkgs').onclick=function(){ loadPkgs(); };
+  $('btnApks').onclick=function(){ $('pkgList').style.display='none'; $('apkList').style.display=''; loadApks(); };
+  $('btnPkgs').onclick=function(){ $('apkList').style.display='none'; $('pkgList').style.display=''; loadPkgs(); };
 
   // ---- 传文件 ----
   $('btnPick').onclick=function(){ $('file').click(); };
