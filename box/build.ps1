@@ -1,48 +1,15 @@
-# 编译盒子端 APK（不依赖 gradle：aapt2 → javac → d8 → zipalign → apksigner）
-#
-# 需要自己准备：
-#   · Android SDK build-tools（里面有 aapt2.exe / zipalign.exe / apksigner.bat，以及 lib\d8.jar）
-#   · 一份 android.jar（platforms\android-33 之类都行，本工程按 minSdk 19 编译）
-#   · JDK 8 以上（javac / java / keytool）
-#
-# 三个工具路径默认读环境变量，没有就改下面的默认值。
+# 编译 com.mibox.remote 为可安装 APK（不依赖 gradle）
 $ErrorActionPreference = 'Stop'
 
-$proj = $PSScriptRoot
+$proj = 'C:\Users\HUAWEI\Doubao\chats\2026-11-25\new-chat\mibox-remote-tv'
 $app  = Join-Path $proj 'app'
-$bt   = if ($env:ANDROID_BT)  { $env:ANDROID_BT }  else { 'C:\android-sdk\build-tools\34.0.0' }
-$jar  = if ($env:ANDROID_JAR) { $env:ANDROID_JAR } else { 'C:\android-sdk\platforms\android-33\android.jar' }
-$jdk  = if ($env:JAVA_BIN)    { $env:JAVA_BIN }    else { 'C:\Program Files\Java\jdk1.8.0_202\bin' }
-$env:JAVA_HOME = Split-Path $jdk -Parent
+$bt   = 'D:\mibox-build\bt34\android-14'
+$jar  = 'D:\mibox-build\android.jar'
+$jdk  = 'D:\DevTools\DevEco Studio\jbr\bin'
+$env:JAVA_HOME = 'D:\DevTools\DevEco Studio\jbr'
 $env:PATH = "$jdk;$env:PATH"
 $out  = Join-Path $proj 'build'
 
-# 自签名口令，随便改；第一次构建会自动生成 debug.keystore
-$ksPass = 'changeit'
-
-if (-not (Test-Path $jar)) { throw "找不到 android.jar：$jar（可设环境变量 ANDROID_JAR）" }
-if (-not (Test-Path "$bt\aapt2.exe")) { throw "找不到 aapt2：$bt（可设环境变量 ANDROID_BT）" }
-
-# 应用图标：仓库里只放一张根目录 assets/icon.png，这里按密度自动生成 mipmap 图
-Add-Type -AssemblyName System.Drawing
-$iconSrc = Join-Path (Split-Path $proj -Parent) 'assets\icon.png'
-$dens = [ordered]@{ mdpi = 48; hdpi = 72; xhdpi = 96; xxhdpi = 144; xxxhdpi = 192 }
-foreach ($k in $dens.Keys) {
-    $dst = Join-Path $app "res\mipmap-$k\ic_launcher.png"
-    if (Test-Path $dst) { continue }
-    if (-not (Test-Path $iconSrc)) { throw "缺图标：$iconSrc（放一张 512×512 PNG，或自己往 app\res\mipmap-*\ 里放 ic_launcher.png）" }
-    New-Item -ItemType Directory -Force -Path (Split-Path $dst -Parent) | Out-Null
-    $src = [System.Drawing.Image]::FromFile((Resolve-Path $iconSrc))
-    $sz = $dens[$k]
-    $bmp = New-Object System.Drawing.Bitmap($sz, $sz)
-    $g = [System.Drawing.Graphics]::FromImage($bmp)
-    $g.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
-    $g.DrawImage($src, 0, 0, $sz, $sz)
-    $g.Dispose(); $src.Dispose()
-    $bmp.Save($dst, [System.Drawing.Imaging.ImageFormat]::Png)
-    $bmp.Dispose()
-    "icon: mipmap-$k ($sz px)"
-}
 Remove-Item -LiteralPath $out -Recurse -Force -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force -Path $out, "$out\gen", "$out\classes", "$out\dex" | Out-Null
 
@@ -85,20 +52,20 @@ $es.Write($bytes, 0, $bytes.Length)
 $es.Close()
 $zip.Dispose()
 
-# 6) 对齐 + 签名（第一次会自动生成一个自签名 keystore）
-$ks = Join-Path $proj 'debug.keystore'
+# 6) 对齐 + 签名
+$ks = "$proj\debug.keystore"
 if (-not (Test-Path $ks)) {
-    & "$jdk\keytool.exe" -genkeypair -v -keystore $ks -storepass $ksPass -keypass $ksPass `
+    & "$jdk\keytool.exe" -genkeypair -v -keystore $ks -storepass mibox123 -keypass mibox123 `
         -alias mibox -keyalg RSA -keysize 2048 -validity 10000 `
-        -dname "CN=MobileRemote, OU=Home, O=Home, C=CN" | Out-Null
+        -dname "CN=MiBox Remote, OU=Home, O=Home, L=ES, S=HB, C=CN" | Out-Null
 }
 & "$bt\zipalign.exe" -f -p 4 $apk "$out\app-aligned.apk"
 if ($LASTEXITCODE -ne 0) { throw 'zipalign 失败' }
 
-& "$bt\apksigner.bat" sign --ks $ks --ks-pass "pass:$ksPass" --key-pass "pass:$ksPass" `
+& "$bt\apksigner.bat" sign --ks $ks --ks-pass pass:mibox123 --key-pass pass:mibox123 `
     --v1-signing-enabled true --v2-signing-enabled true `
-    --out "$out\MobileRemote-box.apk" "$out\app-aligned.apk"
+    --out "$out\MiBoxRemote.apk" "$out\app-aligned.apk"
 if ($LASTEXITCODE -ne 0) { throw 'apksigner 失败' }
 
-& "$bt\apksigner.bat" verify --print-certs "$out\MobileRemote-box.apk" | Select-Object -First 3
-"signed ok: $out\MobileRemote-box.apk  " + (Get-Item "$out\MobileRemote-box.apk").Length + " bytes"
+& "$bt\apksigner.bat" verify --print-certs "$out\MiBoxRemote.apk" | Select-Object -First 3
+"signed ok: $out\MiBoxRemote.apk  " + (Get-Item "$out\MiBoxRemote.apk").Length + " bytes"
