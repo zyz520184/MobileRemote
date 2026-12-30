@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.xiaomi.voicecontrol"
-    android:versionCode="5"
-    android:versionName="1.4">
+    package="com.mibox.remote.tv"
+    android:versionCode="350"
+    android:versionName="1.9">
 
     <uses-sdk android:minSdkVersion="19" android:targetSdkVersion="22" />
 
@@ -12,6 +12,7 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
@@ -22,15 +23,64 @@
         android:icon="@mipmap/ic_launcher"
         android:allowBackup="false">
 
+        <!-- 无桌面图标：只由设置里的入口/手机网页拉起 -->
         <activity
             android:name=".MainActivity"
             android:label="@string/app_name"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
+            android:exported="true" />
+
+        <!-- 自制桌面已不用（换 FLauncher），保留但不抢 HOME -->
+        <activity
+            android:name=".HomeActivity"
+            android:label="@string/app_name"
+            android:theme="@android:style/Theme.NoTitleBar.Fullscreen"
+            android:launchMode="singleTask"
+            android:clearTaskOnLaunch="true"
+            android:stateNotNeeded="true"
+            android:screenOrientation="landscape"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|uiMode"
+            android:exported="true" />
+
+        <!-- 自制设置页：替掉要密码、还要 IPTV 账号的运营商设置 -->
+        <activity
+            android:name=".SettingsActivity"
+            android:label="设置"
+            android:theme="@android:style/Theme.NoTitleBar.Fullscreen"
+            android:screenOrientation="landscape"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|uiMode"
+            android:exported="false" />
+
+        <activity
+            android:name=".AppListActivity"
+            android:label="应用管理"
+            android:theme="@android:style/Theme.NoTitleBar.Fullscreen"
+            android:screenOrientation="landscape"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|uiMode"
+            android:exported="false" />
+
+        <activity
+            android:name=".CityActivity"
+            android:label="天气城市"
+            android:theme="@android:style/Theme.NoTitleBar.Fullscreen"
+            android:screenOrientation="landscape"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|uiMode"
+            android:exported="false" />
+
+        <activity
+            android:name=".WifiActivity"
+            android:label="WiFi 列表"
+            android:theme="@android:style/Theme.NoTitleBar.Fullscreen"
+            android:screenOrientation="landscape"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|uiMode"
+            android:exported="false" />
+
+        <activity
+            android:name=".TvActivity"
+            android:label="电视直播"
+            android:theme="@android:style/Theme.NoTitleBar.Fullscreen"
+            android:screenOrientation="landscape"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|uiMode"
+            android:exported="true" />
 
         <service android:name=".HttpService" android:exported="false" />
 
@@ -57,6 +107,20 @@
             <meta-data
                 android:name="android.accessibilityservice"
                 android:resource="@xml/a11y" />
+        </service>
+
+        <!-- 手机遥控输入法：电视上只显示一条提示，文字由手机网页送进来；没有桌面图标 -->
+        <service
+            android:name=".RemoteIme"
+            android:label="手机遥控输入法"
+            android:exported="true"
+            android:permission="android.permission.BIND_INPUT_METHOD">
+            <intent-filter>
+                <action android:name="android.view.InputMethod" />
+            </intent-filter>
+            <meta-data
+                android:name="android.view.im"
+                android:resource="@xml/method" />
         </service>
     </application>
 </manifest>
