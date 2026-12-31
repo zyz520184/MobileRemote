@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">超级遥控</string>
+    <string name="a11y_desc">让手机网页可以把文字和按键送进电视，本应用不收集任何内容。</string>
+    <string name="admin_desc">防止超级遥控被误卸载。取消激活后才能卸载。</string>
+</resources>

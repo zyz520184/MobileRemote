@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0d1117">
+<title>超级遥控</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;color:#e8eef3;font-family:-apple-system,BlinkMacSystemFont,"HarmonyOS Sans","PingFang SC","Microsoft YaHei",sans-serif;font-size:16px}
+body{background:linear-gradient(160deg,#10233f,#1b2a52 45%,#0d1b33);min-height:100vh;padding-bottom:28px}
+/* 电视桌面壁纸背景（JS 注入 /wallpaper）+ 暗色遮罩 */
+#bg{position:fixed;inset:0;z-index:-2;background-size:cover;background-position:center;filter:blur(6px) brightness(.55);transform:scale(1.06)}
+#bgShade{position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(10,16,28,.55),rgba(10,16,28,.78))}
+.hd{position:sticky;top:0;z-index:20;background:rgba(16,22,32,.82);backdrop-filter:blur(8px);padding:10px 14px;display:flex;align-items:center;gap:8px;border-bottom:1px solid rgba(90,120,150,.35)}
+.hd b{font-size:17px;font-weight:600}
+.dot{width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 8px #4ade8088}
+.dot.off{background:#5b6b78;box-shadow:none}
+.sp{flex:1}
+.badge{font-size:12px;padding:4px 12px;border-radius:20px;background:rgba(30,41,59,.85);color:#badcff;border:1px solid rgba(90,120,150,.7);font-weight:600}
+.badge.lock{background:rgba(58,13,13,.9);color:#ff8a8a;border-color:#8a2a2a}
+.wrap{padding:12px;max-width:560px;margin:0 auto}
+.first{display:flex;flex-direction:column}
+.card{background:rgba(18,24,34,.78);border:1px solid rgba(72,90,108,.55);border-radius:16px;padding:12px;margin-bottom:12px}
+.card h3{margin:0 0 10px;font-size:15px;font-weight:600;color:#aebac6;letter-spacing:.5px;display:flex;align-items:center;gap:6px}
+.card h3 .r{margin-left:auto;font-weight:400;font-size:12px;color:#7d8b98}
+textarea{width:100%;background:rgba(10,15,22,.85);border:1px solid rgba(72,90,108,.6);border-radius:11px;color:#e8eef3;font-size:16px;padding:11px 12px;resize:none;font-family:inherit;outline:none}
+textarea:focus{border-color:#58a6ff}
+#txt{min-height:42px;padding:9px 11px;font-size:15px;line-height:1.3}
+.tline{display:flex;gap:6px;margin-top:8px}
+.tline button{flex:1 1 0;min-height:38px;font-size:13.5px;padding:0 2px;border-radius:10px}
+.row{display:flex;gap:8px;margin-top:9px;flex-wrap:wrap}
+button{flex:1;min-height:46px;border-radius:11px;border:1px solid rgba(72,90,108,.6);background:rgba(33,42,54,.88);color:#dfe8ee;font-size:15px;font-family:inherit;cursor:pointer;transition:.12s;padding:0 10px}
+button:active{transform:scale(.97);background:rgba(45,57,72,.95)}
+button.pri{background:rgba(37,99,235,.9);border-color:#58a6ff;color:#fff;font-weight:600}
+button.warn{background:rgba(69,26,28,.88);border-color:rgba(150,70,70,.7);color:#f0a8a8}
+button.sm{min-height:40px;font-size:14px;flex:0 0 auto;padding:0 14px}
+.hint{font-size:12.5px;color:#8b98a5;line-height:1.6;margin-top:8px}
+/* 遥控区：触控板 + 两侧图标键合成大方块，放大填屏 */
+.remoteCard{flex:0 0 auto}
+.remote{display:flex;gap:8px;align-items:stretch}
+.remote .side{display:flex;flex-direction:column;gap:8px;width:58px;flex:0 0 auto}
+.tile{border-radius:13px;border:1px solid rgba(72,90,108,.55);background:rgba(33,42,54,.88);color:#e6eef5;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:1 1 0;min-height:52px}
+.tile:active{transform:scale(.96);background:rgba(45,57,72,.95)}
+.tile svg{width:26px;height:26px;stroke:#e6eef5;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tile.blue svg{stroke:#58a6ff}
+.pad,.pad *{touch-action:none!important}
+.pad{position:relative;flex:1 1 auto;height:36vh;min-height:260px;border-radius:16px;background:rgba(16,24,36,.72);border:1.5px solid rgba(110,150,190,.75);touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
+.pad .zones{position:absolute;inset:0;width:100%;height:100%}
+.pad .arrow{position:absolute;width:44px;height:44px;opacity:.75;pointer-events:none}
+.pad .arrow svg{width:100%;height:100%}
+.pad .aUp{top:14px;left:50%;transform:translateX(-50%)}
+.pad .aDown{bottom:14px;left:50%;transform:translateX(-50%) rotate(180deg)}
+.pad .aLeft{left:12px;top:50%;transform:translateY(-50%) rotate(-90deg)}
+.pad .aRight{right:12px;top:50%;transform:translateY(-50%) rotate(90deg)}
+.pad .okCircle{position:absolute;left:50%;top:50%;width:44%;aspect-ratio:1;transform:translate(-50%,-50%);border:2.5px solid rgba(148,184,220,.85);border-radius:50%;pointer-events:none}
+#mouseBtn{position:absolute;top:12px;right:12px;z-index:5;flex:none;min-height:0;padding:9px 20px;border-radius:24px;font-size:16px;font-weight:700;background:rgba(51,65,85,.92);border:2px solid #bae6fd;box-shadow:0 0 12px rgba(186,230,253,.55),inset 0 0 8px rgba(186,230,253,.35);color:#f0f9ff}
+#mouseBtn.on{background:#2563eb;border-color:#bae6fd;color:#fff}
+.pad .mouseHint{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#dbe7f2;font-size:15px;text-align:center;pointer-events:none;line-height:1.7}
+.pad .mouseHint .sub{color:#9fb0c0;font-size:14px}
+.pad.mouse .zones,.pad.mouse .arrow,.pad.mouse .okCircle{display:none}
+.pad.mouse .mouseHint{display:flex}
+/* 双列：应用管理 / 装卸软件，加长约显示4个软件，列表内滚动 */
+.duo{display:grid;grid-template-columns:0.9fr 1.1fr;gap:10px;margin-bottom:12px;flex:0 0 auto;height:max(560px,62vh);min-height:max(560px,62vh)}
+.duo .card{display:flex;flex-direction:column;min-height:0;overflow:hidden;margin-bottom:0;padding:10px}
+.duo .card h3{flex:0 0 auto;font-size:16px;margin-bottom:9px}
+.duo .list{display:flex;flex-direction:column;gap:7px;flex:1 1 auto;min-height:0;height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+.duo .list::-webkit-scrollbar{width:4px}
+.duo .list::-webkit-scrollbar-thumb{background:#3a4a5a;border-radius:2px}
+.duo .row{flex:0 0 auto;margin-top:7px}
+.duo .row button{min-height:32px;font-size:13px;border-radius:9px}
+.item{display:flex;flex-wrap:wrap;align-items:center;gap:6px;background:rgba(28,37,49,.9);border:1px solid rgba(72,90,108,.5);border-radius:11px;padding:9px;flex:0 0 auto}
+.item span{flex:1 1 100%;overflow:hidden;white-space:normal;word-break:break-all;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:14.5px;color:#dbe7f2}
+.item button{flex:1 1 0;min-height:36px;font-size:12px;padding:0 1px;border-radius:9px;white-space:nowrap}
+.item button.installBtn{flex:2 1 0;font-size:13.5px}
+.item button.delBtn{flex:1 1 0;font-size:13.5px;background:rgba(69,26,28,.88);border-color:rgba(150,70,70,.7);color:#f0a8a8}
+.chips{max-height:220px;overflow:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:6px}
+.chip{display:flex;align-items:center;gap:8px;background:rgba(28,37,49,.9);border:1px solid rgba(72,90,108,.5);color:#cfe0ea;border-radius:10px;padding:10px 12px;font-size:14.5px}
+.chip span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip button{flex:0 0 auto;min-height:34px;font-size:12.5px;padding:0 12px}
+.empty{color:#7d8b98;font-size:14px;padding:8px 0}
+.superCard{margin-top:14px}
+pre{white-space:pre-wrap;word-break:break-all;font-size:11px;color:#c8d6df;max-height:260px;overflow:auto;margin:9px 0 0;padding:8px;border-radius:10px;background:rgba(0,0,0,.5);font-family:ui-monospace,Consolas,monospace;line-height:1.45}
+.mask{position:fixed;inset:0;background:rgba(6,10,16,.94);z-index:99;display:none;align-items:center;justify-content:center;padding:24px;text-align:center}
+.mask.on{display:flex}
+.mask .box{max-width:340px;line-height:1.7}
+.mask h2{font-size:20px;margin:0 0 10px;color:#f0a8a8}
+.mask p{color:#9fb3c0;font-size:14px}
+.toast{position:fixed;left:50%;bottom:32px;transform:translate(-50%,20px);background:#243440;color:#e8eef3;padding:11px 18px;border-radius:11px;font-size:14px;opacity:0;pointer-events:none;transition:.22s;z-index:120;max-width:88vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+/* 鼠标模式性能降级：关壁纸 blur/毛玻璃/阴影/动画，避免手机 WebView 渲染抢触摸 */
+body.mousePerf #bg{display:none}
+body.mousePerf .hd{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(16,22,32,.96)}
+body.mousePerf *{transition:none!important;box-shadow:none!important}
+body.mousePerf .pad{will-change:contents}
+</style>
+</head>
+<body>
+<div id="bg"></div><div id="bgShade"></div>
+<div class="hd">
+  <span class="dot off" id="dot"></span><b>超级遥控</b>
+  <span class="badge" id="badge">超级权限 · 检测中</span>
+  <span class="sp"></span>
+</div>
+
+<div class="wrap">
+<div class="first">
+  <div class="card">
+    <h3>打字到电视</h3>
+    <textarea id="txt" rows="1" placeholder="输入文字，点发送进电视输入框"></textarea>
+    <div class="tline">
+      <button class="pri" id="sendTxt">发送</button>
+      <button id="sendSearch">发送+搜索</button>
+      <button id="delTxt">删字</button>
+      <button id="enterTxt">回车</button>
+    </div>
+  </div>
+
+  <div class="card remoteCard">
+    <div class="remote">
+      <div class="side">
+        <div class="tile" data-k="back" title="返回"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></div>
+        <div class="tile" data-k="home" title="主页"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/></svg></div>
+        <div class="tile" data-k="menu" title="菜单"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></div>
+        <div class="tile" data-vol="mute" title="静音"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="#e6eef5" stroke="none"/><path d="M16 9l6 6M22 9l-6 6" stroke="#f08a8a"/></svg></div>
+      </div>
+      <div class="pad" id="pad">
+        <svg class="zones" viewBox="0 0 100 100" preserveAspectRatio="none">
+          <line x1="6" y1="4" x2="35" y2="35" stroke="rgba(148,184,220,.38)" stroke-width=".7"/>
+          <line x1="94" y1="4" x2="65" y2="35" stroke="rgba(148,184,220,.38)" stroke-width=".7"/>
+          <line x1="6" y1="96" x2="35" y2="65" stroke="rgba(148,184,220,.38)" stroke-width=".7"/>
+          <line x1="94" y1="96" x2="65" y2="65" stroke="rgba(148,184,220,.38)" stroke-width=".7"/>
+        </svg>
+        <div class="arrow aUp"><svg viewBox="0 0 48 48"><path d="M24 6 L40 24 L31 24 L31 42 L17 42 L17 24 L8 24 Z" fill="none" stroke="#94b8dc" stroke-width="3.5" stroke-linejoin="round"/></svg></div>
+        <div class="arrow aDown"><svg viewBox="0 0 48 48"><path d="M24 6 L40 24 L31 24 L31 42 L17 42 L17 24 L8 24 Z" fill="none" stroke="#94b8dc" stroke-width="3.5" stroke-linejoin="round"/></svg></div>
+        <div class="arrow aLeft"><svg viewBox="0 0 48 48"><path d="M24 6 L40 24 L31 24 L31 42 L17 42 L17 24 L8 24 Z" fill="none" stroke="#94b8dc" stroke-width="3.5" stroke-linejoin="round"/></svg></div>
+        <div class="arrow aRight"><svg viewBox="0 0 48 48"><path d="M24 6 L40 24 L31 24 L31 42 L17 42 L17 24 L8 24 Z" fill="none" stroke="#94b8dc" stroke-width="3.5" stroke-linejoin="round"/></svg></div>
+        <div class="okCircle"></div>
+        <div class="mouseHint">
+          <svg width="52" height="52" viewBox="0 0 24 24"><path d="M6 3l13 9-7.5 1.5L15 21l-3.2 1.4L8.5 15 5 19z" fill="#fff" stroke="#1e293b" stroke-width="1"/></svg>
+          <div>滑动移动光标 · 轻点点击</div>
+          <div class="sub">按住拖动 · 双击打开</div>
+        </div>
+        <button id="mouseBtn">鼠标</button>
+      </div>
+      <div class="side">
+        <div class="tile" data-vol="up" title="音量+"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="#e6eef5" stroke="none"/><path d="M16.5 12h6M19.5 9v6"/></svg></div>
+        <div class="tile" data-vol="down" title="音量−"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="#e6eef5" stroke="none"/><path d="M16.5 12h6"/></svg></div>
+        <div class="tile blue" id="tUpload" title="传文件"><svg viewBox="0 0 24 24"><path d="M12 16V4"/><path d="M6 10l6-6 6 6"/><path d="M4 20h16"/></svg></div>
+        <div class="tile blue" id="tGrab" title="抓页面"><svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3"/><path d="M16 4h3a1 1 0 0 1 1 1v3"/><path d="M20 16v3a1 1 0 0 1-1 1h-3"/><path d="M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M7 12h10"/></svg></div>
+      </div>
+    </div>
+    <input type="file" id="file" style="display:none">
+  </div>
+
+  <div class="card" id="grabCard">
+    <h3>点屏幕上的字 <span class="r">抓页面</span></h3>
+    <div class="chips" id="grabList"><div class="empty">点触控板右边的抓页面图标刷新…</div></div>
+    <div class="row"><button class="sm" id="grab" style="flex:1">刷新可点文字</button></div>
+  </div>
+
+  <div class="duo">
+    <div class="card">
+      <h3>应用管理 <span class="r" id="appCount"></span></h3>
+      <div class="list" id="apps"><div class="empty">读取中…</div></div>
+      <div class="row"><button class="sm" id="loadApps" style="flex:1">刷新</button></div>
+    </div>
+    <div class="card">
+      <h3>装卸软件</h3>
+      <div class="list" id="apks"></div>
+      <div class="row"><button class="sm" id="loadApks" style="flex:1">刷新待装包</button></div>
+    </div>
+  </div>
+</div>
+
+  <div class="card superCard">
+    <h3>超级功能</h3>
+    <div class="row" style="margin-top:0">
+      <button id="reprobe">重新检测 root</button>
+      <button id="showLog">运行日志</button>
+      <button id="tvSettings">电视设置</button>
+    </div>
+    <div class="row">
+      <button class="warn" id="reboot">重启盒子</button>
+      <button class="warn" id="shutdown">关机</button>
+    </div>
+    <div class="row" id="logBtns" style="display:none">
+      <button id="copyLog">复制日志</button>
+    </div>
+    <pre id="logView" style="display:none"></pre>
+  </div>
+
+</div>
+
+<div class="mask" id="mask"><div class="box">
+  <h2>超级遥控已锁定</h2>
+  <p>未获得 root 权限。超级遥控只做超级权限，不提供普通模式。<br>
+  请在电视上授予 root（Magisk/SuperSU 弹框点允许），然后点下面重新检测。</p>
+  <button id="maskReprobe" style="width:100%">重新检测 root</button>
+</div></div>
+
+<div class="mask" id="askMask"><div class="box">
+  <h2 id="askTitle">确定？</h2>
+  <p id="askText"></p>
+  <div class="row">
+    <button id="askNo">取消</button>
+    <button class="warn" id="askYes">确定</button>
+  </div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+function $(id){return document.getElementById(id)}
+var uid=localStorage.getItem('super_uid');
+if(!uid){uid='u'+Math.random().toString(36).slice(2,12);localStorage.setItem('super_uid',uid)}
+function U(){return '&u='+encodeURIComponent(uid)}
+function get(url){return fetch(url+(url.indexOf('?')>=0?'':'?x=1')+U(),{cache:'no-store'}).then(function(r){return r.text()})}
+var toastTimer=null;
+function toast(t,ms){var e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(function(){e.classList.remove('on')},ms||2400)}
+/* 页面内确认弹窗：手机端壳的 WebView 会吞掉原生 confirm() */
+var askCb=null;
+function ask(title,text,cb){
+  $('askTitle').textContent=title;$('askText').textContent=text||'';
+  askCb=cb;$('askMask').classList.add('on');
+}
+$('askNo').onclick=function(){$('askMask').classList.remove('on');askCb=null};
+$('askYes').onclick=function(){$('askMask').classList.remove('on');var cb=askCb;askCb=null;if(cb)cb()};
+var SW=1920,SH=1080,locked=false,mouseMode=false;
+var MOUSE_BASE=2.0,MOUSE_BOOST=1.2; /* 鼠标倍率，盒子设置页可调，/mode 下发 */
+function checkMode(){
+  return get('/mode').then(function(t){
+    var m={};t.split('\n').forEach(function(l){var i=l.indexOf('=');if(i>0)m[l.slice(0,i)]=l.slice(i+1)});
+    if(m.w)SW=parseInt(m.w)||SW; if(m.h)SH=parseInt(m.h)||SH;
+    if(m.mouseBase)MOUSE_BASE=parseFloat(m.mouseBase)||MOUSE_BASE;
+    if(m.mouseBoost)MOUSE_BOOST=parseFloat(m.mouseBoost)||MOUSE_BOOST;
+    locked=(m.root==='none');
+    var b=$('badge');
+    /* 状态没变不碰 DOM，避免周期轮询触发整页重排/重绘抢触摸 */
+    var bt=locked?'超级权限 · 未获得 root':'超级权限 · root ('+(m.root==='bridge'?'桥':'su')+')';
+    if(b.textContent!==bt)b.textContent=bt;
+    var bc=locked?'badge lock':'badge'; if(b.className!==bc)b.className=bc;
+    var mc=locked?'mask on':'mask'; if($('mask').className!==mc)$('mask').className=mc;
+    var dc=locked?'dot off':'dot'; if($('dot').className!==dc)$('dot').className=dc;
+    return m;
+  }).catch(function(){$('dot').className='dot off'});
+}
+function loadWallpaper(){
+  /* 背景与电视桌面壁纸同步；读不到保持深海蓝渐变 */
+  var img=new Image();
+  img.onload=function(){$('bg').style.backgroundImage='url(/wallpaper?x=1'+U()+')'};
+  img.src='/wallpaper?x=1'+U();
+}
+fetch('/reg?u='+encodeURIComponent(uid)).then(function(){checkMode();loadApps();loadApks();loadWallpaper()});
+/* 轮询：鼠标模式期间暂停（/mode 要查 root/管理员/屏幕，15 秒一次
+   会在长滑中途抢手机与盒子资源）；退出鼠标模式后恢复 15 秒 */
+(function pollMode(){
+  setTimeout(function(){
+    if(mouseMode){pollMode();return}
+    checkMode().then(pollMode,pollMode);
+  },15000);
+})();
+
+/* 鼠标 WebSocket 长连接：移动帧直接 send，不等响应、保序；
+   断线自动重连，WS 不可用时回退 HTTP /cursor */
+var ws=null,wsRetry=null,wsRetryMs=500;
+function wsOpen(){return ws&&ws.readyState===1}
+function wsSend(msg){
+  if(!wsOpen())return false;
+  try{ws.send(msg);return true}catch(e){return false}
+}
+function connectWs(){
+  if(ws&&(ws.readyState===0||ws.readyState===1))return;
+  if(!window.WebSocket)return;
+  try{ws=new WebSocket('ws://'+location.host+'/ws?u='+encodeURIComponent(uid))}catch(e){ws=null;return}
+  ws.onopen=function(){
+    wsRetryMs=500;
+    if(mouseMode)wsSend('s');
+  };
+  ws.onclose=function(){
+    ws=null;
+    if(mouseMode&&!wsRetry){
+      wsRetry=setTimeout(function(){wsRetry=null;connectWs()},wsRetryMs);
+      wsRetryMs=Math.min(5000,wsRetryMs*2);
+    }
+  };
+  ws.onerror=function(){try{ws.close()}catch(e){}};
+}
+function cursorCmd(a,dx,dy){
+  var map={show:'s',hide:'h',click:'c',dbl:'d',long:'l'};
+  var msg=map[a];
+  if(a==='drag')msg='g,'+dx+','+dy;
+  if(msg&&wsSend(msg))return;
+  get('/cursor?a='+a+((dx||dy)?'&dx='+dx+'&dy='+dy:''));
+}
+
+/* 鼠标按钮：普通/鼠标模式切换 */
+$('mouseBtn').addEventListener('touchstart',function(e){e.stopPropagation()},{passive:true});
+$('mouseBtn').addEventListener('pointerdown',function(e){e.stopPropagation()});
+$('mouseBtn').onclick=function(e){
+  e.stopPropagation();
+  mouseMode=!mouseMode;
+  $('pad').classList.toggle('mouse',mouseMode);
+  document.body.classList.toggle('mousePerf',mouseMode);
+  $('mouseBtn').classList.toggle('on',mouseMode);
+  $('mouseBtn').textContent=mouseMode?'鼠标开':'鼠标';
+  if(mouseMode){connectWs();if(!wsSend('s'))get('/cursor?a=show')}
+  else cursorCmd('hide');
+  toast(mouseMode?'鼠标模式：滑动移动光标':'遥控模式：点四区选方向');
+};
+
+/* 触控板：普通模式四分区点+滑动翻页+长按；鼠标模式相对移动 */
+(function(){
+  var pad=$('pad'),sx=0,sy=0,lx=0,ly=0,t0=0,lp=null,fired=false,longMode=false;
+  var accX=0,accY=0,lastTap=0,dragX=0,dragY=0;
+  var gEvents=0,gDist=0,gCancel=0,gActive=false;
+  /* 鼠标跟手：增量累积 + rAF 合并发送（见 flushMove）；
+     HTTP 回退单飞不堆积，旧请求未回时新坐标继续累计、回来后立刻补发 */
+  var moveRaf=0,moveRafTimeout=false,moveInFlight=false,moveWaiters=[];
+  var lastMoveSend=0;
+  function cancelMoveSched(){
+    if(!moveRaf)return;
+    if(moveRafTimeout)clearTimeout(moveRaf);
+    else (window.cancelAnimationFrame||clearTimeout)(moveRaf);
+    moveRaf=0;moveRafTimeout=false;
+  }
+  /* 合并发送：增量先累积，rAF 约每帧发一次总量（发送率封顶约 90/秒，
+     高刷屏靠 11ms 最小间隔压住）；整数部分发出、分数余数保留不丢。
+     force=true（点击/双击/长按/拖动/抬手前）立即 flush 保序。 */
+  function flushMove(force){
+    cancelMoveSched();
+    if(moveInFlight)return new Promise(function(r){moveWaiters.push(r)});
+    var ix=Math.round(accX),iy=Math.round(accY);
+    if(!ix&&!iy)return Promise.resolve();
+    if(wsOpen()&&ws.bufferedAmount>32768){
+      moveRaf=setTimeout(function(){moveRaf=0;moveRafTimeout=false;flushMove(force)},16);
+      moveRafTimeout=true;
+      return Promise.resolve();
+    }
+    if(!force){
+      var wait=11-(Date.now()-lastMoveSend);
+      if(wait>0){scheduleMove();return Promise.resolve()}
+    }
+    accX-=ix;accY-=iy;lastMoveSend=Date.now();
+    if(wsSend('m,'+ix+','+iy))return Promise.resolve();
+    moveInFlight=true;
+    return get('/cursor?a=move&dx='+ix+'&dy='+iy).catch(function(){}).then(function(){
+      moveInFlight=false;
+      var w=moveWaiters;moveWaiters=[];
+      return flushMove(true).then(function(){w.forEach(function(r){r()})});
+    });
+  }
+  function scheduleMove(){
+    if(moveRaf||moveInFlight)return;
+    var wait=11-(Date.now()-lastMoveSend);
+    if(wait>2){
+      moveRaf=setTimeout(function(){moveRaf=0;moveRafTimeout=false;scheduleMove()},wait);
+      moveRafTimeout=true;return;
+    }
+    var raf=window.requestAnimationFrame||function(f){return setTimeout(f,16)};
+    moveRaf=raf(function(){moveRaf=0;moveRafTimeout=false;flushMove(false)});
+    moveRafTimeout=!window.requestAnimationFrame;
+  }
+  function padStart(x,y,target){
+    if(target===$('mouseBtn'))return false;
+    sx=lx=x;sy=ly=y;t0=Date.now();
+    fired=false;longMode=false;dragX=0;dragY=0;
+    gEvents=0;gDist=0;gCancel=0;gActive=true;
+    lp=setTimeout(function(){
+      lp=null;
+      if(Math.abs(lx-sx)+Math.abs(ly-sy)>14)return; /* 已滑动：长滑不转长按/拖动 */
+      longMode=true;
+      if(!mouseMode){
+        fired=true;
+        var r=pad.getBoundingClientRect();
+        var px=Math.round((sx-r.left)/r.width*SW),py=Math.round((sy-r.top)/r.height*SH);
+        get('/tap?x='+px+'&y='+py+'&long=1').then(function(){toast('已长按')});
+      }
+    },620);
+    return true;
+  }
+  function padMovePoint(x,y){
+    var dx=x-lx,dy=y-ly;lx=x;ly=y;
+    gEvents++;gDist+=Math.sqrt(dx*dx+dy*dy);
+    if(Math.abs(x-sx)+Math.abs(y-sy)>14&&lp){clearTimeout(lp);lp=null}
+    if(mouseMode){
+      /* 电脑鼠标手感：线性为主+轻微加速，无平滑拖尾/惯性，停手即停。
+         倍率常量（后续微调改这里）：慢滑约 MOUSE_BASE 倍精确，
+         快滑最高约 MOUSE_BASE+MOUSE_BOOST 倍跨屏 */
+      var sp=Math.sqrt(dx*dx+dy*dy);
+      var f=MOUSE_BASE+MOUSE_BOOST*(1-Math.exp(-sp/25));
+      if(longMode){dragX+=dx*f;dragY+=dy*f}
+      else{
+        /* 只累积不直发：coalesced 子事件可达 100+/秒，逐个 ws.send
+           洪泛手机与盒子，是长滑隔一会卡一下的主因；rAF 合并后发总量 */
+        accX+=dx*f;accY+=dy*f;
+        scheduleMove();
+      }
+    }
+  }
+  function padEnd(x,y,target,cancelled){
+    if(cancelled)gCancel=1;
+    if(target===$('mouseBtn'))return;
+    if(lp){clearTimeout(lp);lp=null}
+    if(fired)return;
+    var r=pad.getBoundingClientRect();
+    var dx=x-sx,dy=y-sy,dt=Date.now()-t0;
+    var moved=Math.abs(dx)+Math.abs(dy);
+    if(mouseMode){
+      if(gActive){gActive=false;wsSend('log,gesture events='+gEvents+' ms='+dt+' dist='+Math.round(gDist)+' cancel='+gCancel+' long='+(longMode?1:0))}
+      var pending=flushMove(true);
+      if(longMode){
+        var dgx=Math.round(dragX),dgy=Math.round(dragY);
+        pending.then(function(){
+          if(Math.abs(dgx)+Math.abs(dgy)>24)cursorCmd('drag',dgx,dgy);
+          else cursorCmd('long');
+        });
+        return;
+      }
+      if(moved<14){
+        var now=Date.now();
+        if(now-lastTap<330){lastTap=0;pending.then(function(){cursorCmd('dbl')})}
+        else{lastTap=now;setTimeout(function(){if(lastTap){lastTap=0;pending.then(function(){cursorCmd('click')})}},340)}
+      }
+      return;
+    }
+    /* 普通模式 */
+    if(moved<14){
+      /* 四分区点：中间大圆确定，其余按对角线分区 */
+      var nx=(x-r.left)/r.width-0.5, ny=(y-r.top)/r.height-0.5;
+      var px=nx*r.width, py=ny*r.height;
+      if(Math.sqrt(px*px+py*py) < r.width*0.22){get('/k?v=ok');return}
+      var dir;
+      if(Math.abs(nx)>Math.abs(ny)) dir=nx>0?'right':'left';
+      else dir=ny>0?'down':'up';
+      get('/k?v='+dir);
+    }else{
+      /* 滑动翻页：真滑动 */
+      var x1=Math.round((sx-r.left)/r.width*SW),y1=Math.round((sy-r.top)/r.height*SH);
+      var x2=Math.round(x1+dx/r.width*SW*1.6),y2=Math.round(y1+dy/r.height*SH*1.6);
+      var ms=Math.max(80,Math.min(900,dt));
+      get('/swipe?x1='+x1+'&y1='+y1+'&x2='+x2+'&y2='+y2+'&t='+ms);
+    }
+  }
+  if(window.PointerEvent){
+    /* Pointer Events 优先：getCoalescedEvents 拿回被浏览器合并的子事件，
+       逐个算增量发送，连续滑动不丢帧、不跳步 */
+    var activePid=null;
+    pad.addEventListener('pointerdown',function(e){
+      if(activePid!==null)return;
+      if(!padStart(e.clientX,e.clientY,e.target))return;
+      activePid=e.pointerId;
+      try{pad.setPointerCapture(e.pointerId)}catch(err){}
+      e.preventDefault();
+    },{passive:false});
+    window.addEventListener('pointermove',function(e){
+      if(e.pointerId!==activePid)return;
+      e.preventDefault();
+      var pts=(e.getCoalescedEvents?e.getCoalescedEvents():null);
+      if(pts&&pts.length){for(var i=0;i<pts.length;i++)padMovePoint(pts[i].clientX,pts[i].clientY)}
+      else padMovePoint(e.clientX,e.clientY);
+    },{passive:false});
+    var pend=function(e){
+      if(e.pointerId!==activePid)return;
+      activePid=null;
+      try{pad.releasePointerCapture(e.pointerId)}catch(err){}
+      padEnd(e.clientX,e.clientY,e.target,e.type==='pointercancel');
+    };
+    window.addEventListener('pointerup',pend,{passive:false});
+    window.addEventListener('pointercancel',pend,{passive:false});
+  }else{
+    var activeTid=null;
+    pad.addEventListener('touchstart',function(e){
+      if(activeTid!==null)return;
+      var t=e.changedTouches[0];
+      if(!padStart(t.clientX,t.clientY,e.target))return;
+      activeTid=t.identifier;e.preventDefault();
+    },{passive:false});
+    document.addEventListener('touchmove',function(e){
+      if(activeTid===null)return;
+      for(var i=0;i<e.changedTouches.length;i++){
+        var t=e.changedTouches[i];
+        if(t.identifier===activeTid){e.preventDefault();padMovePoint(t.clientX,t.clientY)}
+      }
+    },{passive:false});
+    var tend=function(e){
+      if(activeTid===null)return;
+      for(var i=0;i<e.changedTouches.length;i++){
+        var t=e.changedTouches[i];
+        if(t.identifier===activeTid){activeTid=null;padEnd(t.clientX,t.clientY,e.target,e.type==='touchcancel')}
+      }
+    };
+    document.addEventListener('touchend',tend,{passive:false});
+    document.addEventListener('touchcancel',tend,{passive:false});
+  }
+})();
+
+document.querySelectorAll('[data-k]').forEach(function(b){
+  b.onclick=function(){get('/k?v='+b.getAttribute('data-k'))}});
+document.querySelectorAll('[data-vol]').forEach(function(b){
+  b.onclick=function(){get('/vol?d='+b.getAttribute('data-vol'))}});
+
+function sendText(search){
+  var t=$('txt').value;if(!t){toast('先输入文字');return}
+  get('/t?text='+encodeURIComponent(t)+(search?'&search=1':'')).then(function(r){
+    toast(r.indexOf('ok')===0?(search?'已发送并搜索':'已发送'):'发送失败：电视上先点开输入框');
+    if(r.indexOf('ok')===0)$('txt').value='';
+  })}
+$('sendTxt').onclick=function(){sendText(false)};
+$('sendSearch').onclick=function(){sendText(true)};
+$('delTxt').onclick=function(){get('/ime?a=del')};
+$('enterTxt').onclick=function(){get('/ime?a=enter')};
+
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function loadApps(){
+  get('/apps').then(function(t){
+    var box=$('apps');box.innerHTML='';var n=0;
+    t.split('\n').filter(function(s){return s.indexOf('|')>0}).forEach(function(line){
+      n++;
+      var i=line.indexOf('|'),p=line.slice(0,i),name=line.slice(i+1);
+      var row=document.createElement('div');row.className='item';
+      row.innerHTML='<span>'+esc(name)+'</span>';
+      [['打开','/app?p='],['强杀','/force?p='],['清缓存','/clearcache?p='],['卸载','/uninstall?p=']].forEach(function(a){
+        var bt=document.createElement('button');bt.textContent=a[0];
+        bt.onclick=function(){
+          var run=function(){
+            get(a[1]+encodeURIComponent(p)).then(function(r){
+              toast(r.indexOf('ok')===0?a[0]+'成功':a[0]+'失败：'+r.replace(/^err:/,'').slice(0,80));
+              if(a[0]==='卸载')setTimeout(loadApps,1200);
+            })};
+          if(a[0]==='卸载'||a[0]==='清缓存')ask('确定'+a[0]+'？','「'+name+'」',run);
+          else run();
+        };
+        row.appendChild(bt);
+      });
+      box.appendChild(row);
+    });
+    $('appCount').textContent=n?n+' 个':'';
+    if(!box.children.length)box.innerHTML='<div class="empty">没读到应用</div>';
+  }).catch(function(){});
+}
+$('loadApps').onclick=loadApps;
+
+function loadApks(){
+  get('/apks').then(function(t){
+    var box=$('apks');box.innerHTML='';
+    t.split('\n').filter(function(s){return s.indexOf('|')>0}).forEach(function(line){
+      var i=line.indexOf('|'),n=line.slice(0,i);
+      var row=document.createElement('div');row.className='item';
+      row.innerHTML='<span>'+esc(n)+'</span>';
+      var bt=document.createElement('button');bt.className='installBtn';bt.textContent='静默安装';
+      bt.onclick=function(){bt.disabled=true;bt.textContent='装…';
+        get('/install?f='+encodeURIComponent(n)).then(function(r){
+          if(r.indexOf('ok')===0)toast(r==='ok:deleted'?'安装成功，已删除安装包':'安装成功');else toast('安装失败：'+r.replace(/^err:/,'').slice(0,260)+'（详情看运行日志）',6000);
+          bt.disabled=false;bt.textContent='静默安装';loadApps();loadApks();
+        }).catch(function(){bt.disabled=false;bt.textContent='静默安装'})};
+      row.appendChild(bt);
+      var del=document.createElement('button');del.className='delBtn';del.textContent='删除';
+      del.onclick=function(){
+        ask('删除安装包？','「'+n+'」删了就没了',function(){
+          del.disabled=true;
+          get('/delapk?f='+encodeURIComponent(n)).then(function(r){
+            toast(r.indexOf('ok')===0?'已删除安装包':'删除失败：'+r.replace(/^err:/,'').slice(0,90));
+            loadApks();
+          }).catch(function(){del.disabled=false;toast('删除失败')});
+        })};
+      row.appendChild(del);box.appendChild(row);
+    });
+    if(!box.children.length)box.innerHTML='<div class="empty">Download 里没有 APK</div>';
+  }).catch(function(){});
+}
+$('loadApks').onclick=loadApks;
+
+/* 传文件图标：点开文件选择，传到电视 Download 后刷新装卸列表 */
+$('tUpload').onclick=function(){$('file').click()};
+$('file').onchange=function(){
+  var f=$('file').files[0];if(!f)return;
+  var fd=new FormData();fd.append('file',f);
+  toast('上传中…');
+  fetch('/upload?n='+encodeURIComponent(f.name)+U(),{method:'POST',body:fd})
+    .then(function(r){return r.text()}).then(function(r){
+      toast(r.indexOf('ok')===0?'已传到电视 Download':'上传失败：'+r.slice(0,80));
+      loadApks();
+    }).catch(function(){toast('上传失败')});
+  $('file').value='';
+};
+
+function grab(){
+  get('/grab').then(function(t){
+    var box=$('grabList');box.innerHTML='';
+    t.split('\n').forEach(function(line){
+      if(!line)return;
+      var row=document.createElement('div');row.className='chip';
+      row.innerHTML='<span>'+esc(line)+'</span>';
+      if(line.indexOf('pkg=')!==0){
+        var bt=document.createElement('button');bt.textContent='点它';
+        bt.onclick=function(){get('/clicktext?t='+encodeURIComponent(line))
+          .then(function(r){toast(r.indexOf('ok')===0?'已点击':'点不动')})};
+        row.appendChild(bt);
+      }
+      box.appendChild(row);
+    });
+    if(!box.children.length)box.innerHTML='<div class="empty">没抓到文字</div>';
+  })}
+$('grab').onclick=grab;
+$('tGrab').onclick=function(){grab();$('grabCard').scrollIntoView({behavior:'smooth'})};
+
+$('reprobe').onclick=function(){get('/reprobe').then(function(){toast('重新检测中…');setTimeout(checkMode,4000)})};
+$('tvSettings').onclick=function(){get('/tvsettings').then(function(r){toast(r.indexOf('ok')===0?'已在电视打开设置':'打开失败')}) .catch(function(){toast('打开失败')})};
+$('maskReprobe').onclick=function(){get('/reprobe').then(function(){setTimeout(checkMode,4000)})};
+$('showLog').onclick=function(){
+  get('/log').then(function(t){var v=$('logView');v.style.display='block';$('logBtns').style.display='flex';v.textContent=t||'暂无日志';v.scrollTop=v.scrollHeight})};
+/* 复制日志：局域网 http 非安全上下文，clipboard 多半不可用，必须兜底（分享不支持，只留复制） */
+function logText(cb){
+  var cur=$('logView').textContent;
+  var pick=function(t){var lines=(t||'').split('\n');cb(lines.slice(-200).join('\n'))};
+  if(cur&&cur!=='暂无日志')pick(cur);
+  else get('/log').then(function(t){var v=$('logView');v.style.display='block';$('logBtns').style.display='flex';v.textContent=t||'暂无日志';pick(t)}).catch(function(){cb('')});
+}
+function copyText(t,done){
+  var fallback=function(){
+    var ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.focus();ta.select();
+    var ok=false;try{ok=document.execCommand('copy')}catch(e){}
+    document.body.removeChild(ta);done(ok);
+  };
+  if(navigator.clipboard&&navigator.clipboard.writeText)
+    navigator.clipboard.writeText(t).then(function(){done(true)},fallback);
+  else fallback();
+}
+$('copyLog').onclick=function(){logText(function(t){
+  if(!t){toast('暂无日志');return}
+  copyText(t,function(ok){toast(ok?'已复制最近 200 行日志':'复制失败，长按日志手动复制')});
+})};
+$('reboot').onclick=function(){
+  ask('确定重启盒子？','电视会重启，手机端稍后重新连接。',function(){
+    get('/reboot').then(function(r){toast(r.indexOf('ok')===0?'正在重启…':'重启失败：'+r.slice(0,60))})
+      .catch(function(){toast('正在重启…')});
+  })};
+$('shutdown').onclick=function(){
+  ask('确定关机？','关机后要用遥控器电源键开机。',function(){
+    get('/shutdown').then(function(r){toast(r.indexOf('ok')===0?'正在关机…':'关机失败：'+r.slice(0,60))})
+      .catch(function(){toast('正在关机…')});
+  })};
+</script>
+</body>
+</html>

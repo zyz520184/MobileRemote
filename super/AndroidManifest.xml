@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.mibox.remote.super"
+    android:versionCode="13"
+    android:versionName="1.2.10">
+
+    <uses-sdk android:minSdkVersion="19" android:targetSdkVersion="22" />
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
+    <!-- 鼠标模式电视可见光标悬浮窗 -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+
+    <application
+        android:label="@string/app_name"
+        android:icon="@mipmap/ic_launcher"
+        android:allowBackup="false">
+
+        <!-- 无桌面图标：没有 LAUNCHER 入口，只能由设置/开机自启/网页拉起 -->
+        <activity
+            android:name="com.mibox.remote.sup.MainActivity"
+            android:label="@string/app_name"
+            android:theme="@android:style/Theme.NoTitleBar.Fullscreen"
+            android:screenOrientation="landscape"
+            android:exported="true" />
+
+        <!-- 输入法设置入口（method.xml settingsActivity 指向这里），无 LAUNCHER -->
+        <activity
+            android:name="com.mibox.remote.sup.SettingsActivity"
+            android:label="@string/app_name"
+            android:theme="@android:style/Theme.NoTitleBar.Fullscreen"
+            android:screenOrientation="landscape"
+            android:exported="true" />
+
+        <!-- 包名 com.mibox.remote.super 与类包 sup 不一致：系统按包名拼
+             .SettingsActivity 时靠此别名落到真实类 -->
+        <activity-alias
+            android:name="com.mibox.remote.super.SettingsActivity"
+            android:targetActivity="com.mibox.remote.sup.SettingsActivity"
+            android:label="@string/app_name"
+            android:exported="true" />
+
+        <service android:name="com.mibox.remote.sup.HttpService" android:exported="false" />
+
+        <service
+            android:name="com.mibox.remote.sup.GuardService"
+            android:process=":guard"
+            android:exported="false" />
+
+        <receiver android:name="com.mibox.remote.sup.KeepAlive" android:exported="false" />
+
+        <receiver android:name="com.mibox.remote.sup.BootReceiver" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+                <!-- 升级覆盖后弹一次连接页，方便确认新版已顶掉旧版 -->
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- 设备管理器：防卸载 -->
+        <receiver
+            android:name="com.mibox.remote.sup.AdminReceiver"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_DEVICE_ADMIN"
+            android:exported="true">
+            <meta-data android:name="android.app.device_admin"
+                android:resource="@xml/device_admin" />
+            <intent-filter>
+                <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
+            </intent-filter>
+        </receiver>
+
+        <service
+            android:name="com.mibox.remote.sup.KeyService"
+            android:label="@string/app_name"
+            android:exported="true"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data android:name="android.accessibilityservice"
+                android:resource="@xml/a11y" />
+        </service>
+
+        <!-- 超级遥控输入法：安装后由 root 注入为默认输入法 -->
+        <service
+            android:name="com.mibox.remote.sup.RemoteIme"
+            android:label="超级遥控输入法"
+            android:exported="true"
+            android:permission="android.permission.BIND_INPUT_METHOD">
+            <intent-filter>
+                <action android:name="android.view.InputMethod" />
+            </intent-filter>
+            <meta-data android:name="android.view.im"
+                android:resource="@xml/method" />
+        </service>
+    </application>
+</manifest>
